@@ -51,9 +51,16 @@ checksum_for() {
   exit 1
 }
 
-EXPECTED_CHECKSUM="$(curl -fsSL "${CHECKSUMS_URL}" | awk -v archive="${ARCHIVE_NAME}" '$2 == archive {print $1; exit}')"
+if checksum_data="$(curl -fsSL "${ARCHIVE_URL}.sha256" 2>/dev/null)"; then
+  checksum_source="${ARCHIVE_URL}.sha256"
+else
+  checksum_source="${CHECKSUMS_URL}"
+  checksum_data="$(curl -fsSL "${CHECKSUMS_URL}")"
+fi
+
+EXPECTED_CHECKSUM="$(printf '%s\n' "${checksum_data}" | awk -v archive="${ARCHIVE_NAME}" '$2 == archive {print tolower($1); exit}')"
 [ -n "${EXPECTED_CHECKSUM}" ] || {
-  echo "Checksum for ${ARCHIVE_NAME} not found in ${CHECKSUMS_URL}" >&2
+  echo "Checksum for ${ARCHIVE_NAME} not found in ${checksum_source}" >&2
   exit 1
 }
 

@@ -58,8 +58,9 @@ Examples:
 - `opsd_1.0.0_darwin_arm64.tar.gz`
 
 The release version is represented by a tag in the form `vX.Y.Z`, while the
-asset name omits the `v` prefix. Each release must also publish a
-`checksums.txt` file containing a SHA-256 checksum for every archive.
+asset name omits the `v` prefix. The plugin checks the archive against its
+matching `.tar.gz.sha256` file. Older releases can provide the checksum in
+`checksums.txt` instead.
 
 ## Optional Overrides
 
@@ -82,9 +83,8 @@ Example:
 export OPSD_RELEASE_BASE_URL="https://github.com/opsd-io/opsd-cli/releases/download/v1.0.0"
 ```
 
-The configured URL must contain both the selected archive and
-`checksums.txt`. For normal installations, leave `OPSD_RELEASE_BASE_URL`
-unset.
+The configured URL must contain the selected archive and its checksum file.
+For normal installations, leave `OPSD_RELEASE_BASE_URL` unset.
 
 ## Local Testing
 
