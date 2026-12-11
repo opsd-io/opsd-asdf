@@ -10,9 +10,12 @@ permissions:
 
 jobs:
   test:
-    name: Test ASDF plugin
+    name: Test ASDF plugin (${{ matrix.checksum-format }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      matrix:
+        checksum-format: [per-archive, aggregate]
 
     steps:
       - name: Check out repository
@@ -47,6 +50,8 @@ jobs:
 
       - name: Test installation from a local release bundle
         shell: bash
+        env:
+          CHECKSUM_FORMAT: ${{ matrix.checksum-format }}
         run: |
           set -euo pipefail
 
@@ -66,7 +71,11 @@ jobs:
           EOF
           chmod +x "${bundle_dir}/bin/opsd"
           tar -C "${fixture_dir}" -czf "${archive_path}" "opsd_${version}_linux_amd64"
-          (cd "${fixture_dir}" && sha256sum "$(basename "${archive_path}")") > "${fixture_dir}/checksums.txt"
+          checksum_path="${archive_path}.sha256"
+          if [ "${CHECKSUM_FORMAT}" = aggregate ]; then
+            checksum_path="${fixture_dir}/checksums.txt"
+          fi
+          (cd "${fixture_dir}" && sha256sum "$(basename "${archive_path}")") > "${checksum_path}"
 
           ASDF_INSTALL_TYPE=version \
           ASDF_INSTALL_VERSION="${version}" \
