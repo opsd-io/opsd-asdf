@@ -32,15 +32,15 @@ asdf plugin add opsd https://github.com/opsd-io/opsd-asdf.git
 Install a version:
 
 ```bash
-asdf install opsd 1.0.0
-asdf set --home opsd 1.0.0
+asdf install opsd 0.2.0
+asdf set --home opsd 0.2.0
 opsd version
 ```
 
 For older asdf versions, use:
 
 ```bash
-asdf global opsd 1.0.0
+asdf global opsd 0.2.0
 ```
 
 ## Release Artifacts
@@ -54,13 +54,14 @@ Expected artifact naming:
 
 Examples:
 
-- `opsd_1.0.0_linux_amd64.tar.gz`
-- `opsd_1.0.0_darwin_arm64.tar.gz`
+- `opsd_0.2.0_linux_amd64.tar.gz`
+- `opsd_0.2.0_darwin_arm64.tar.gz`
 
 The release version is represented by a tag in the form `vX.Y.Z`, while the
 asset name omits the `v` prefix. The plugin checks the archive against its
-matching `.tar.gz.sha256` file. Older releases can provide the checksum in
-`checksums.txt` instead.
+matching `.tar.gz.sha256` file. Checksum entries may use the archive name
+alone or the historical `dist/` prefix. Older releases can provide the
+checksum in `checksums.txt` instead.
 
 ## Optional Overrides
 
@@ -80,7 +81,7 @@ Example:
 ```bash
 # Use a specific GitHub Release instead of the default URL generated from the
 # version being installed.
-export OPSD_RELEASE_BASE_URL="https://github.com/opsd-io/opsd-cli/releases/download/v1.0.0"
+export OPSD_RELEASE_BASE_URL="https://github.com/opsd-io/opsd-cli/releases/download/v0.2.0"
 ```
 
 The configured URL must contain the selected archive and its checksum file.
@@ -102,8 +103,8 @@ To test the plugin from a local checkout:
 
 ```bash
 asdf plugin add opsd /path/to/opsd-asdf
-asdf install opsd 1.0.0
-asdf set --home opsd 1.0.0
+asdf install opsd 0.2.0
+asdf set --home opsd 0.2.0
 opsd version
 ```
 

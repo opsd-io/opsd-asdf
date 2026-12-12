@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 10
     strategy:
       matrix:
-        checksum-format: [per-archive, aggregate]
+        checksum-format: [per-archive, dist-path, aggregate]
 
     steps:
       - name: Check out repository
@@ -75,15 +75,36 @@ jobs:
           if [ "${CHECKSUM_FORMAT}" = aggregate ]; then
             checksum_path="${fixture_dir}/checksums.txt"
           fi
-          (cd "${fixture_dir}" && sha256sum "$(basename "${archive_path}")") > "${checksum_path}"
+          archive_name="$(basename "${archive_path}")"
+          archive_digest="$(sha256sum "${archive_path}" | awk '{print $1}')"
+          checksum_name="${archive_name}"
+          if [ "${CHECKSUM_FORMAT}" = dist-path ]; then
+            checksum_name="dist/${archive_name}"
+          fi
+          download_fixture() {
+            ASDF_INSTALL_TYPE=version \
+            ASDF_INSTALL_VERSION="${version}" \
+            ASDF_DOWNLOAD_PATH="${download_dir}" \
+            OPSD_RELEASE_OS=linux \
+            OPSD_RELEASE_ARCH=amd64 \
+            OPSD_RELEASE_BASE_URL="file://${fixture_dir}" \
+              bin/download
+          }
 
-          ASDF_INSTALL_TYPE=version \
-          ASDF_INSTALL_VERSION="${version}" \
-          ASDF_DOWNLOAD_PATH="${download_dir}" \
-          OPSD_RELEASE_OS=linux \
-          OPSD_RELEASE_ARCH=amd64 \
-          OPSD_RELEASE_BASE_URL="file://${fixture_dir}" \
-            bin/download
+          printf '%s  %s\n' "${archive_digest}" "unrelated/${archive_name}" > "${checksum_path}"
+          if download_fixture >"${download_dir}/error.log" 2>&1; then
+            exit 1
+          fi
+          grep -q 'not found in' "${download_dir}/error.log"
+
+          printf '%064d  %s\n' 0 "${checksum_name}" > "${checksum_path}"
+          if download_fixture >"${download_dir}/error.log" 2>&1; then
+            exit 1
+          fi
+          grep -q 'Checksum verification failed' "${download_dir}/error.log"
+
+          printf '%s  %s\n' "${archive_digest}" "${checksum_name}" > "${checksum_path}"
+          download_fixture
 
           ASDF_INSTALL_TYPE=version \
           ASDF_INSTALL_VERSION="${version}" \
