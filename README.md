@@ -1,112 +1,69 @@
-# asdf-opsd
+<a href="https://opsd.io/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://opsd.io/logo_white.svg">
+    <img src="https://opsd.io/logo_dark.svg" alt="OPSd" width="136" height="44">
+  </picture>
+</a>
 
-An [asdf](https://asdf-vm.com/) plugin for installing and managing the OPSd
-CLI from release bundles published by [`opsd-io/opsd-cli`](https://github.com/opsd-io/opsd-cli/releases).
+# OPSd for asdf
 
-See the [central OPSd contribution guide](https://github.com/opsd-io/.github/blob/main/CONTRIBUTING.md)
-for plugin checks, release artifact expectations, and pull request
-conventions.
+Install the OPSd CLI with [asdf](https://asdf-vm.com/) and pin a version
+for your project. The plugin downloads a published bundle and checks its
+SHA-256 checksum before installing it.
 
-## What This Repository Contains
+## Install in a project
 
-This repository contains the asdf plugin contract:
-
-- `bin/list-all` — lists available OPSd CLI versions;
-- `bin/latest-stable` — selects the latest stable version;
-- `bin/download` — downloads and unpacks a release bundle;
-- `bin/install` — installs the unpacked bundle;
-- `.github/workflows/opsd-asdf-ci.yml` — validates the plugin and tests local installation.
-
-The OPSd CLI release bundles are published in GitHub Releases of
-[`opsd-io/opsd-cli`](https://github.com/opsd-io/opsd-cli). This repository does
-not store release bundles.
-
-## Installation
-
-Add the plugin:
+Use a supported platform (Linux x86-64 or macOS arm64). Check the
+[installation guide](https://opsd.io/docs/installation) for the current
+release and runtime requirements. Run the following in your project directory
+with Git, curl, tar and a SHA-256 tool available.
 
 ```bash
 asdf plugin add opsd https://github.com/opsd-io/opsd-asdf.git
+asdf list all opsd
 ```
 
-Install a version:
+Skip the first command if the plugin is already installed. The list comes
+from Git tags. A tag can appear before its downloads are ready. Choose a
+[release](https://github.com/opsd-io/opsd-cli/releases) with the archive
+for your platform and its checksum. Enter the version without the `v` prefix.
 
 ```bash
-asdf install opsd 0.2.0
-asdf set --home opsd 0.2.0
-opsd version
+printf 'OPSd version (X.Y.Z) > '
+read -r version && asdf install opsd "$version" && asdf set opsd "$version" && opsd version
 ```
 
-For older asdf versions, use:
+Check the printed version and review the change to `.tool-versions`.
+For older asdf releases, use `asdf local opsd "$version"` in the project.
+To set a default for your user account, use `asdf set --home opsd "$version"`.
 
-```bash
-asdf global opsd 0.2.0
-```
+## How release selection works
 
-## Release Artifacts
+- `bin/list-all` lists stable version tags. `bin/latest-stable` selects the newest matching tag.
+- `bin/download` fetches `opsd_<version>_<os>_<arch>.tar.gz` from the matching `v<version>` release.
+- `bin/install` installs the unpacked bundle in asdf's version directory.
 
-By default, the plugin reads versions from the tags of `opsd-io/opsd-cli` and
-downloads matching assets from its GitHub Release.
+The platform suffix is `linux_amd64` or `darwin_arm64`. The plugin checks
+the matching `.tar.gz.sha256` file. Entries may use the archive name alone
+or the historical `dist/` prefix. Older releases can provide the checksum
+in `checksums.txt` instead.
 
-Expected artifact naming:
+## Test a different source
 
-- `opsd_<version>_<os>_<arch>.tar.gz`
+Leave these variables unset for normal installations.
 
-Examples:
+| Variable | Purpose |
+| --- | --- |
+| `OPSD_RELEASE_GIT_URL` | Git repository used for version discovery. |
+| `OPSD_RELEASE_BASE_URL` | Directory containing the selected archive and checksum. |
+| `OPSD_RELEASE_OS` | Override the target operating system. |
+| `OPSD_RELEASE_ARCH` | Override the target architecture. |
 
-- `opsd_0.2.0_linux_amd64.tar.gz`
-- `opsd_0.2.0_darwin_arm64.tar.gz`
-
-The release version is represented by a tag in the form `vX.Y.Z`, while the
-asset name omits the `v` prefix. The plugin checks the archive against its
-matching `.tar.gz.sha256` file. Checksum entries may use the archive name
-alone or the historical `dist/` prefix. Older releases can provide the
-checksum in `checksums.txt` instead.
-
-## Optional Overrides
-
-Normally you do not need to set any of these variables. The default source is
-the GitHub Releases page of `opsd-io/opsd-cli`.
-
-The source can be overridden for local testing or an alternate distribution
-endpoint:
-
-- `OPSD_RELEASE_GIT_URL` — repository used by `list-all`;
-- `OPSD_RELEASE_BASE_URL` — directory containing release assets;
-- `OPSD_RELEASE_OS` — operating system used when selecting an asset;
-- `OPSD_RELEASE_ARCH` — architecture used when selecting an asset.
-
-Example:
-
-```bash
-# Use a specific GitHub Release instead of the default URL generated from the
-# version being installed.
-export OPSD_RELEASE_BASE_URL="https://github.com/opsd-io/opsd-cli/releases/download/v0.2.0"
-```
-
-The configured URL must contain the selected archive and its checksum file.
-For normal installations, leave `OPSD_RELEASE_BASE_URL` unset.
-
-## Local Testing
-
-The plugin scripts can be checked locally without publishing a release:
-
-```bash
-find bin -type f -exec sh -n {} \;
-```
-
-The GitHub Actions workflow also creates a temporary release bundle and tests
-version listing, checksum verification, and the complete download and
-installation flow. It runs for pull requests and pushes to `main`.
-
-To test the plugin from a local checkout:
-
-```bash
-asdf plugin add opsd /path/to/opsd-asdf
-asdf install opsd 0.2.0
-asdf set --home opsd 0.2.0
-opsd version
-```
+From the plugin checkout, check the script syntax with
+`find bin -type f -exec sh -n {} \;`. The [plugin CI](.github/workflows/opsd-asdf-ci.yml)
+tests version listing, download, checksum verification and installation using
+a temporary bundle. See the [contribution guide](https://github.com/opsd-io/.github/blob/main/CONTRIBUTING.md)
+for pull request conventions.
 
 ## Reporting Issues
 
